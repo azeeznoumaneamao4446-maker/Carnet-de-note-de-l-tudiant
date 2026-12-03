@@ -30,5 +30,13 @@
     "note": 12,
     "coefficient": 3,
     "date": "2026-11-05"
+  },
+  {
+    "id": "n5",
+    "matiere": "Langage c",
+    "intitule": "Controle 1",
+    "note": 14,
+    "coefficient": 5,
+    "date": "2026-11-05"
   }
 ]
