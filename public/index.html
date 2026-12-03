@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi des Notes & Marge de Progression</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container">
+            <h1>Suivi Académique Étudiant</h1>
+            <p>Moyenne pondérée, marge de progression, analyse par matière et simulateur d'impact.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="alert-box" class="alert alert-error hidden"></div>
+
+        <section class="stats-grid">
+            <div class="card stat-card">
+                <span class="stat-label">Moyenne Générale</span>
+                <strong id="stat-moyenne" class="stat-value">0,00 / 20</strong>
+                <small id="stat-mention">Aucune note saisie</small>
+            </div>
+
+            <div class="card stat-card">
+                <span class="stat-label">Marge de Progression</span>
+                <strong id="stat-marge" class="stat-value text-primary">+0,00 pts</strong>
+                <small id="stat-points-perdus">Gain potentiel avant 20/20</small>
+            </div>
+
+            <div class="card stat-card">
+                <span id="stat-objectif-label" class="stat-label">Statut Objectif (12,00/20)</span>
+                <strong id="stat-objectif-val" class="stat-value">—</strong>
+                <small id="stat-objectif-detail">Ajoutez une note pour évaluer</small>
+            </div>
+
+            <div class="card stat-card">
+                <span class="stat-label">Total Coefficients</span>
+                <strong id="stat-coeffs" class="stat-value">0,0</strong>
+                <small id="stat-nb-matieres">0 matière enregistrée</small>
+            </div>
+        </section>
+
+        <section id="progress-section" class="card progress-section hidden">
+            <div class="progress-header">
+                <span>Niveau atteint : <strong id="pct-atteint">0%</strong></span>
+                <span>Marge restante : <strong id="pct-marge">100%</strong></span>
+            </div>
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <div class="insights">
+                <span>Point fort : <strong id="point-fort">—</strong></span>
+                <span>À renforcer : <strong id="point-faible">—</strong></span>
+            </div>
+        </section>
+
+        <div class="layout-two-cols">
+            <div class="col-left">
+                <section class="card">
+                    <h2>Ajouter une note</h2>
+                    <form id="form-note">
+                        <div class="form-group">
+                            <label for="matiere">Matière</label>
+                            <input type="text" id="matiere" name="matiere" placeholder="Ex : Algorithmique, PHP, Maths" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="note">Note (sur 20)</label>
+                                <input type="number" id="note" name="note" step="0.01" min="0" max="20" placeholder="14.5" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="coeff">Coefficient</label>
+                                <input type="number" id="coeff" name="coeff" step="0.5" min="0.5" value="1" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="semestre">Période</label>
+                            <select id="semestre" name="semestre">
+                                <option value="Semestre 1">Semestre 1</option>
+                                <option value="Semestre 2">Semestre 2</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Enregistrer la note</button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <h2>Objectif de moyenne</h2>
+                    <form id="form-objectif" class="inline-form">
+                        <input type="number" id="input-objectif" step="0.25" min="0" max="20" value="12" required>
+                        <button type="submit" class="btn btn-secondary">Mettre à jour</button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <h2>Simulateur d'impact</h2>
+                    <p class="muted">Testez l'effet d'une future note sur votre moyenne sans l'enregistrer.</p>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sim-note">Note envisagée</label>
+                            <input type="number" id="sim-note" step="0.5" min="0" max="20" placeholder="16">
+                        </div>
+                        <div class="form-group">
+                            <label for="sim-coeff">Coefficient</label>
+                            <input type="number" id="sim-coeff" step="0.5" min="0.5" value="2">
+                        </div>
+                    </div>
+                    <div id="sim-resultat" class="sim-box">
+                        Saisissez une note simulée pour voir la nouvelle moyenne.
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-right">
+                <section class="card">
+                    <div class="table-header">
+                        <h2>Relevé des matières</h2>
+                        <button type="button" id="btn-vider" class="btn btn-danger btn-sm hidden">Tout effacer</button>
+                    </div>
+
+                    <p id="empty-state" class="empty-state">Aucune note enregistrée pour le moment.</p>
+
+                    <div id="table-wrapper" class="table-responsive hidden">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Matière</th>
+                                    <th>Période</th>
+                                    <th>Note</th>
+                                    <th>Coeff.</th>
+                                    <th>Marge possible</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="notes-tbody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
