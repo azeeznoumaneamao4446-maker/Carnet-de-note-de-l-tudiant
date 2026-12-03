@@ -1,37 +1,12 @@
 <?php
-
-declare(strict_types=1);
-
-$dossiers = [
-    dirname(__DIR__) . '/src',
-    dirname(__DIR__) . '/public/api',
-    __DIR__,
-];
-
-$erreurs = 0;
-$count = 0;
-
-foreach ($dossiers as $dossier) {
-    if (!is_dir($dossier)) {
-        continue;
-    }
-    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dossier));
-    foreach ($it as $fichier) {
-        if ($fichier->isFile() && $fichier->getExtension() === 'php') {
-            $chemin = $fichier->getRealPath();
-            $sortie = [];
-            $code = 0;
-            exec('php -l ' . escapeshellarg($chemin) . ' 2>&1', $sortie, $code);
-            $count++;
-            if ($code !== 0) {
-                fwrite(STDERR, "[LINT FAIL] $chemin : " . implode("\n", $sortie) . "\n");
-                $erreurs++;
-            } else {
-                echo "[LINT OK] $chemin\n";
-            }
-        }
-    }
+// Vérifie la syntaxe de tous les fichiers PHP du projet (php -l).
+$racine = dirname(__DIR__);
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($racine, FilesystemIterator::SKIP_DOTS));
+$echecs = 0;
+foreach ($it as $f) {
+    if ($f->getExtension() !== 'php' || str_contains($f->getPathname(), '/vendor/')) continue;
+    exec('php -l ' . escapeshellarg($f->getPathname()) . ' 2>&1', $out, $code);
+    echo ($code === 0 ? 'OK   ' : 'FAIL ') . substr($f->getPathname(), strlen($racine) + 1) . PHP_EOL;
+    if ($code !== 0) $echecs++;
 }
-
-echo "Fichiers PHP analysés : $count\n";
-exit($erreurs > 0 ? 1 : 0);
+exit($echecs ? 1 : 0);

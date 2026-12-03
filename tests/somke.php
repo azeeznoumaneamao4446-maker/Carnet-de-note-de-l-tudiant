@@ -1,60 +1,38 @@
 <?php
-
 declare(strict_types=1);
+// Tests de fumée : logique du carnet et stockage JSON.
+require __DIR__ . '/../src/Stockage.php';
+require __DIR__ . '/../src/Carnet.php';
 
-require_once dirname(__DIR__) . '/src/Stockage.php';
-require_once dirname(__DIR__) . '/src/Carnet.php';
-
-function assertEquals(mixed $attendu, mixed $actuel, string $label): void
-{
-    if ($attendu !== $actuel) {
-        fwrite(STDERR, "[SMOKE FAIL] $label (attendu: " . var_export($attendu, true) . ", reçu: " . var_export($actuel, true) . ")\n");
-        exit(1);
-    }
-    echo "[SMOKE OK] $label\n";
+$ok = 0; $ko = 0;
+function verifier(string $nom, bool $cond): void {
+    global $ok, $ko;
+    echo ($cond ? 'OK   ' : 'FAIL ') . $nom . PHP_EOL;
+    $cond ? $ok++ : $ko++;
 }
-
-$carnet = new Carnet();
 
 $notes = [
-    ['id' => '1', 'matiere' => 'PHP', 'note' => 16.0, 'coeff' => 2.0, 'semestre' => 'Semestre 1'],
-    ['id' => '2', 'matiere' => 'Base de données', 'note' => 12.0, 'coeff' => 2.0, 'semestre' => 'Semestre 1'],
+    ['note' => 10, 'coefficient' => 1, 'matiere' => 'A', 'date' => '2026-01-01'],
+    ['note' => 16, 'coefficient' => 2, 'matiere' => 'B', 'date' => '2026-01-02'],
 ];
+verifier('moyenne pondérée = 14', Carnet::moyenne($notes) === 14.0);
+verifier('moyenne vide = null', Carnet::moyenne([]) === null);
+verifier('mention 14 = Bien', Carnet::mention(14.0) === 'Bien');
+verifier('mention 9.99 = Insuffisant', Carnet::mention(9.99) === 'Insuffisant');
+verifier('mention 16 = Très bien', Carnet::mention(16.0) === 'Très bien');
+verifier('note > 20 refusée', Carnet::valider(['matiere' => 'X', 'note' => 21, 'coefficient' => 1, 'date' => '2026-01-01'])[1] !== []);
+verifier('matière vide refusée', Carnet::valider(['matiere' => ' ', 'note' => 12, 'coefficient' => 1, 'date' => '2026-01-01'])[1] !== []);
+verifier('note valide acceptée', Carnet::valider(['matiere' => 'X', 'note' => '12.5', 'coefficient' => 2, 'date' => '2026-01-01'])[1] === []);
+$prog = Carnet::progression($notes);
+verifier('progression : 10 puis 14', $prog[0]['moyenne'] === 10.0 && $prog[1]['moyenne'] === 14.0);
+verifier('note nécessaire pour 15 (coef 1) = 18', Carnet::noteNecessaire($notes, 15, 1) === 18.0);
 
-// Moyenne : (16*2 + 12*2) / 4 = 14.0
-$bilan = $carnet->calculerBilan($notes, 15.0);
+$tmp = sys_get_temp_dir() . '/notes_test_' . uniqid() . '.json';
+$s = new Stockage($tmp);
+$n = $s->ajouter(['matiere' => 'X', 'note' => 12, 'coefficient' => 1, 'date' => '2026-01-01']);
+verifier('ajout puis lecture', count($s->lire()) === 1);
+verifier('suppression', $s->supprimer($n['id']) && count($s->lire()) === 0);
+unlink($tmp);
 
-assertEquals(14.0, $bilan['moyenne'], 'Moyenne pondérée');
-assertEquals('Bien', $bilan['mention'], 'Mention associée');
-assertEquals(6.0, $bilan['margeProgression'], 'Marge de progression vers 20');
-assertEquals(-1.0, $bilan['ecartObjectif'], 'Écart par rapport à l\'objectif');
-assertEquals(null, $carnet->validerNote('Réseaux', 13.5, 1.5), 'Validation note valide');
-assertEquals('La note doit être comprise entre 0 et 20.', $carnet->validerNote('Réseaux', -1.0, 1.5), 'Validation note invalide');
-
-// Test stockage JSON temporaire et intégration avec Carnet
-$fichierTemp = sys_get_temp_dir() . '/test_notes_' . uniqid('', true) . '.json';
-try {
-    $stockage = new Stockage($fichierTemp);
-    $ajoutee = $stockage->ajouterNote('Algorithmique', 15.0, 2.0, 'Semestre 1');
-    $notesLues = $stockage->lireNotes();
-    assertEquals(1, count($notesLues), 'Ajout dans le fichier JSON');
-
-    $bilanStockage = $carnet->calculerBilan($notesLues, 14.0);
-    assertEquals(15.0, $bilanStockage['moyenne'], 'Calcul bilan depuis Stockage');
-
-    assertEquals(true, $stockage->supprimerNote((string) $ajoutee['id']), 'Suppression note par ID');
-    assertEquals(0, count($stockage->lireNotes()), 'Liste vide après suppression');
-
-    // Compatibilité format historique avec clé "coefficient"
-    $bilanLegacy = $carnet->calculerBilan([
-        ['id' => 'legacy_1', 'matiere' => 'BD', 'note' => 15.5, 'coefficient' => 3],
-        ['id' => 'legacy_2', 'matiere' => 'Web', 'note' => 14.0, 'coefficient' => 2],
-    ]);
-    assertEquals(14.9, $bilanLegacy['moyenne'], 'Compatibilité clé coefficient');
-} finally {
-    if (file_exists($fichierTemp)) {
-        unlink($fichierTemp);
-    }
-}
-
-echo "Tous les tests smoke sont passés.\n";
+echo PHP_EOL . "$ok réussis, $ko échoués" . PHP_EOL;
+exit($ko ? 1 : 0);

@@ -1,24 +1,45 @@
 # Carnet de notes étudiant
 
-Application web PHP/JS de suivi des notes, calcul de moyenne pondérée, marge de progression et simulateur d'impact.
+Application web (HTML, CSS, JavaScript, PHP — sans base de données) permettant à un étudiant de saisir ses notes et de suivre :
+- sa **moyenne générale pondérée** et sa **mention** ;
+- sa **marche de progression** (graphique de la moyenne cumulée) et sa **tendance** ;
+- ses **moyennes par matière** ;
+- la **note nécessaire** au prochain devoir pour atteindre un objectif.
 
-## Membre du projet 
-Azeez Noumane Amao (Lead) Dev D
-Koffi Lahoban Jean Eudes  Dev A
-Dally Yvan Abel           Dev B  
-Monso Yavo Samuel         Dev C
+Les notes sont stockées dans `data/notes.json`.
 
-## Lancer en local
+## Lancer
 
+**Docker**
+```bash
+docker build -t carnet-notes .
+docker run -p 8080:80 -v "$(pwd)/data:/var/www/html/data" carnet-notes
+```
+Puis ouvrir http://localhost:8080
+
+**PHP intégré**
 ```bash
 php -S localhost:8080 -t public
 ```
 
-Puis ouvrir `http://localhost:8080` dans le navigateur.
-
 ## Tests
-
 ```bash
 php tests/lint.php
 php tests/smoke.php
 ```
+
+## API (`public/api/notes.php`)
+| Méthode | URL | Effet |
+|---|---|---|
+| GET | `/api/notes.php` | Notes + moyenne, mention, matières, progression |
+| GET | `/api/notes.php?objectif=14&coef=2` | + note nécessaire |
+| POST | `/api/notes.php` (JSON `matiere, intitule, note, coefficient, date`) | Ajoute une note |
+| DELETE | `/api/notes.php?id=…` (ou `id=all`) | Supprime |
+
+## Répartition de l'équipe
+| Rôle | Branche | Fichiers |
+|---|---|---|
+| Dev A · Données | `feature/donnees` | `data/notes.json`, `src/Stockage.php` |
+| Dev B · Logique | `feature/calcul` | `src/Carnet.php`, `public/api/notes.php` |
+| Dev C · Interface | `feature/interface` | `public/style.css`, `public/app.js` |
+| Dev D · Lead | `main`, `docs/readme` | `public/index.html`, `.gitignore`, `Dockerfile`, CI, tests, `README.md` — version `v1.0` |
