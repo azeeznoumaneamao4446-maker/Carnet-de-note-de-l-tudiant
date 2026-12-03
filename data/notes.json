@@ -1,0 +1,42 @@
+[
+  {
+    "id": "n1",
+    "matiere": "Mathématiques",
+    "intitule": "Contrôle 1",
+    "note": 14,
+    "coefficient": 2,
+    "date": "2026-09-20"
+  },
+  {
+    "id": "n2",
+    "matiere": "Français",
+    "intitule": "Dissertation",
+    "note": 11.5,
+    "coefficient": 1,
+    "date": "2026-09-28"
+  },
+  {
+    "id": "n3",
+    "matiere": "Informatique",
+    "intitule": "TP PHP",
+    "note": 17,
+    "coefficient": 3,
+    "date": "2026-10-10"
+  },
+  {
+    "id": "n4",
+    "matiere": "Mathématiques",
+    "intitule": "Partiel",
+    "note": 12,
+    "coefficient": 3,
+    "date": "2026-11-05"
+  },
+  {
+    "id": "n5",
+    "matiere": "Langage c",
+    "intitule": "Controle 1",
+    "note": 14,
+    "coefficient": 5,
+    "date": "2026-11-05"
+  }
+]
