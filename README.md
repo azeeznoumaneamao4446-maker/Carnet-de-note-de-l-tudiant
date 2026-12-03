@@ -39,7 +39,7 @@ php tests/smoke.php
 ## Répartition de l'équipe
 | Rôle | Branche | Fichiers |
 |---|---|---|
-| Dev A · Données | `feature/donnees` | `data/notes.json`, `src/Stockage.php` |
-| Dev B · Logique | `feature/calcul` | `src/Carnet.php`, `public/api/notes.php` |
-| Dev C · Interface | `feature/interface` | `public/style.css`, `public/app.js` |
-| Dev D · Lead | `main`, `docs/readme` | `public/index.html`, `.gitignore`, `Dockerfile`, CI, tests, `README.md` — version `v1.0` |
+| Dev A . Koffi Lahoban Jean Eudes · Données | `feature/donnees` | `data/notes.json`, `src/Stockage.php` |
+| Dev B ·Dally Yvan Abel . Logique | `feature/calcul` | `src/Carnet.php`, `public/api/notes.php` |
+| Dev C · Monso Yavo Samuel . Interface | `feature/interface` | `public/style.css`, `public/app.js` |
+| Dev D · Azeez Noumane Amao Lead | `main`, `docs/readme` | `public/index.html`, `.gitignore`, `Dockerfile`, CI, tests, `README.md` — version `v1.0` |
